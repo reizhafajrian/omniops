@@ -4,6 +4,8 @@ import path from 'path';
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // Relative asset URLs so the UI also works under a reverse-proxy subpath (e.g. /omni/).
+  base: './',
   plugins: [react()],
   resolve: {
     alias: {

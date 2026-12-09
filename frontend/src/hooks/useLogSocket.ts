@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { getStoredToken } from '../api/client';;;
+import { getStoredToken, buildWsUrl } from '../api/client';
 
 export type SocketStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
@@ -54,12 +54,8 @@ export function useLogSocket({
       setLogs([]); // Clear previous logs when connecting to a new stream
       setReconnectCount(0);
 
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const host = window.location.host;
       const token = getStoredToken();
-      let wsUrl = customWsUrl 
-        ? `${protocol}//${host}${customWsUrl}`
-        : `${protocol}//${host}/api/logs/${encodeURIComponent(stackId)}`;
+      let wsUrl = buildWsUrl(customWsUrl ?? `/api/logs/${encodeURIComponent(stackId)}`);
         
       const queryParams: string[] = [];
       if (token) queryParams.push(`token=${encodeURIComponent(token)}`);

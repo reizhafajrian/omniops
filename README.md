@@ -207,10 +207,45 @@ curl -X POST http://localhost:8080/api/webhooks/{SECRET_TOKEN}
 
 | Variable       | Default               | Description                                         |
 | -------------- | --------------------- | --------------------------------------------------- |
-| `PORT`         | `8080`                | Server listening port                               |
-| `HOST`         | `0.0.0.0`             | Bind address                                        |
+| `BIND_ADDRESS` | `0.0.0.0:8080`        | Listening address and port                          |
 | `DATABASE_URL` | `sqlite:./omniops.db` | Path to SQLite DB                                   |
 | `RUST_LOG`     | `info`                | Log level:`error`, `warn`, `info`, `debug`, `trace` |
+
+---
+
+## 🌐 Running Behind nginx
+
+OmniOps can be served at a domain root or under any subpath (`/omni/`, `/tools/deploy/`, ...). The UI detects its mount point at runtime, so no configuration is needed on the OmniOps side — only in nginx:
+
+```nginx
+location = /omni { return 301 /omni/; }
+
+location /omni/ {
+    proxy_pass http://127.0.0.1:8080/;   # trailing "/" strips the /omni prefix
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;     # WebSockets: live logs + terminal
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_read_timeout 3600;
+}
+```
+
+- Keep the trailing `/` on `proxy_pass` so the prefix is stripped before reaching OmniOps.
+- Keep the redirect: the UI must be opened with a trailing slash (`/omni/`, not `/omni`).
+- If nginx itself runs in a container, use `http://host.docker.internal:8080/` and add `extra_hosts: ["host.docker.internal:host-gateway"]` to the nginx service.
+
+---
+
+## 🐳 Running in Docker
+
+OmniOps can also run as a container that drives the host's Docker daemon:
+
+```bash
+docker compose up -d --build
+docker compose exec omniops omni users create admin
+```
+
+See [`docker-compose.yml`](docker-compose.yml). Keep OmniOps in its own compose project, separate from the stacks it deploys, and mount its data directory at the same path on host and container (`/opt/omniops`) so relative volume paths in deployed stacks resolve correctly. Then set **Settings → Container engine → docker** in the UI.
 
 ---
 

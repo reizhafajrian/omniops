@@ -27,6 +27,31 @@ export function setStoredToken(token: string): void {
 }
 
 /**
+ * Path the UI is mounted under: "/" normally, or e.g. "/omni/" behind a reverse
+ * proxy. Page routes live in the URL hash, so the pathname is always the mount point.
+ */
+export function basePath(): string {
+  const path = window.location.pathname;
+  return path.slice(0, path.lastIndexOf('/') + 1);
+}
+
+/** Resolve an API path such as "/api/stacks" against the mount point. */
+export function apiUrl(path: string): string {
+  return basePath() + path.replace(/^\//, '');
+}
+
+/** WebSocket URL for an API path such as "/api/logs/123". */
+export function buildWsUrl(path: string): string {
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${protocol}//${window.location.host}${apiUrl(path)}`;
+}
+
+/** Public URL of this OmniOps instance, without trailing slash (for webhook URLs). */
+export function publicBaseUrl(): string {
+  return window.location.origin + basePath().replace(/\/$/, '');
+}
+
+/**
  * Generic fetch wrapper attaching Authorization Bearer header.
  */
 export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -41,7 +66,7 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(endpoint, {
+  const response = await fetch(apiUrl(endpoint), {
     ...options,
     headers,
   });

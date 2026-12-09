@@ -14,6 +14,7 @@ import { CreateMachineModal } from '@/components/machine/CreateMachineModal';
 import { useUpdateStack } from '@/hooks/useStacks';
 import { useQuery } from '@tanstack/react-query';
 import { machinesApi } from '@/api';
+import { publicBaseUrl } from '@/api/client';
 
 interface StackSettingsTabProps {
   stack: any;
@@ -194,9 +195,9 @@ export const StackSettingsTab: React.FC<StackSettingsTabProps> = ({ stack }) => 
             <div className="space-y-2">
               <Label className="text-xs flex items-center gap-1.5"><Webhook size={12} className="text-indigo-400" /> Webhook URL</Label>
               <div className="flex items-center gap-2">
-                <Input readOnly value={`${window.location.protocol}//${window.location.hostname}:9090/api/webhooks/${config.webhook_secret || 'secret'}`} className="font-mono text-xs text-indigo-400" />
+                <Input readOnly value={`${publicBaseUrl()}/api/webhooks/${config.webhook_secret || 'secret'}`} className="font-mono text-xs text-indigo-400" />
                 <Button type="button" variant="secondary" size="sm" onClick={() => {
-                  const url = `${window.location.protocol}//${window.location.hostname}:9090/api/webhooks/${config.webhook_secret || 'secret'}`;
+                  const url = `${publicBaseUrl()}/api/webhooks/${config.webhook_secret || 'secret'}`;
                   navigator.clipboard.writeText(url);
                   setCopiedWebhook(true);
                   setTimeout(() => setCopiedWebhook(false), 2000);
@@ -256,7 +257,7 @@ export const StackSettingsTab: React.FC<StackSettingsTabProps> = ({ stack }) => 
                 <TabsContent value="curl" className="mt-2">
                   <div className="relative group">
                     <pre className="p-3 bg-dark-950 border border-slate-800 rounded-md overflow-x-auto text-xs font-mono text-slate-300 leading-relaxed pr-10">
-                      <code>{`curl -X POST "${window.location.protocol}//${window.location.hostname}:9090/api/webhooks/${config.webhook_secret || '<your-token>'}"`}</code>
+                      <code>{`curl -X POST "${publicBaseUrl()}/api/webhooks/${config.webhook_secret || '<your-token>'}"`}</code>
                     </pre>
                     <Button
                       type="button"
@@ -264,7 +265,7 @@ export const StackSettingsTab: React.FC<StackSettingsTabProps> = ({ stack }) => 
                       size="icon"
                       className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => {
-                        navigator.clipboard.writeText(`curl -X POST "${window.location.protocol}//${window.location.hostname}:9090/api/webhooks/${config.webhook_secret || '<your-token>'}"`);
+                        navigator.clipboard.writeText(`curl -X POST "${publicBaseUrl()}/api/webhooks/${config.webhook_secret || '<your-token>'}"`);
                         setCopiedExample('curl');
                         setTimeout(() => setCopiedExample(null), 2000);
                       }}
@@ -277,7 +278,7 @@ export const StackSettingsTab: React.FC<StackSettingsTabProps> = ({ stack }) => 
                   <div className="relative group">
                     <pre className="p-3 bg-dark-950 border border-slate-800 rounded-md overflow-x-auto text-xs font-mono text-slate-300 leading-relaxed pr-10">
                       <code>{`const WEBHOOK_TOKEN = '${config.webhook_secret || '<your-token>'}';
-const BASE_URL = '${window.location.protocol}//${window.location.hostname}:9090';
+const BASE_URL = '${publicBaseUrl()}';
 
 const res = await fetch(
   \`\$\{BASE_URL\}/api/webhooks/\$\{WEBHOOK_TOKEN\}\`,
@@ -294,7 +295,7 @@ console.log('Response:', await res.json());`}</code>
                       className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => {
                         const code = `const WEBHOOK_TOKEN = '${config.webhook_secret || '<your-token>'}';
-const BASE_URL = '${window.location.protocol}//${window.location.hostname}:9090';
+const BASE_URL = '${publicBaseUrl()}';
 
 const res = await fetch(
   \`\$\{BASE_URL\}/api/webhooks/\$\{WEBHOOK_TOKEN\}\`,
@@ -328,7 +329,7 @@ jobs:
       - name: Trigger OmniOps Webhook
         run: |
           curl -X POST \\
-            "${window.location.protocol}//${window.location.hostname}:9090/api/webhooks/\${{ secrets.OMNIOPS_WEBHOOK_TOKEN }}"`}</code>
+            "${publicBaseUrl()}/api/webhooks/\${{ secrets.OMNIOPS_WEBHOOK_TOKEN }}"`}</code>
                     </pre>
                     <Button
                       type="button"
@@ -349,7 +350,7 @@ jobs:
       - name: Trigger OmniOps Webhook
         run: |
           curl -X POST \\
-            "${window.location.protocol}//${window.location.hostname}:9090/api/webhooks/\${{ secrets.OMNIOPS_WEBHOOK_TOKEN }}"`;
+            "${publicBaseUrl()}/api/webhooks/\${{ secrets.OMNIOPS_WEBHOOK_TOKEN }}"`;
                         navigator.clipboard.writeText(code);
                         setCopiedExample('github');
                         setTimeout(() => setCopiedExample(null), 2000);

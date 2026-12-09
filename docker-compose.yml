@@ -1,0 +1,37 @@
+# Run OmniOps itself as a container.
+#
+# Keep this in its OWN compose project, separate from the stacks OmniOps deploys.
+# OmniOps runs `docker compose -p <stack_id> up --remove-orphans` on the stacks it
+# manages, so if this service lived in one of those files it would end up
+# recreating or duplicating itself.
+#
+#   docker compose up -d --build
+#   docker compose exec omniops omni users create admin
+
+services:
+  omniops:
+    build: .
+    image: omniops:latest
+    container_name: omniops
+    restart: unless-stopped
+    # No public port: reached through the nginx container on the shared network.
+    # For direct access without nginx, add:  ports: ["8080:8080"]
+    networks: [proxy]
+    volumes:
+      # Lets OmniOps drive the host's Docker daemon. This is root-equivalent
+      # access to the host: never expose this UI without a login in front.
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Same path inside and outside — required so relative volume paths in
+      # deployed compose files resolve to real host directories.
+      - /opt/omniops:/opt/omniops
+    environment:
+      BIND_ADDRESS: 0.0.0.0:8080
+      DATABASE_URL: sqlite:/opt/omniops/omniops.db
+      RUST_LOG: info
+
+networks:
+  # The existing network your nginx container is on (created by its own compose
+  # project). Find the name with: docker network ls
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-ahm-compose_production-network}

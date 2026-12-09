@@ -3,7 +3,7 @@ import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import { Terminal, Shield } from 'lucide-react';
-import { getStoredToken } from '../api/client';;;
+import { getStoredToken, buildWsUrl } from '../api/client';
 
 interface ExecTerminalProps {
   stackId: string;
@@ -44,10 +44,8 @@ export const ExecTerminal: React.FC<ExecTerminalProps> = ({ stackId, service }) 
     term.writeln(`\x1b[90mConnecting to container \x1b[33m${stackId}/${service}\x1b[90m via WebSocket...\x1b[0m\r\n`);
 
     // Connect WebSocket
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = window.location.host;
     const token = getStoredToken();
-    let wsUrl = `${protocol}//${host}/api/exec/${encodeURIComponent(stackId)}/${encodeURIComponent(service)}`;
+    let wsUrl = buildWsUrl(`/api/exec/${encodeURIComponent(stackId)}/${encodeURIComponent(service)}`);
     if (token) {
       wsUrl += `?token=${encodeURIComponent(token)}`;
     }

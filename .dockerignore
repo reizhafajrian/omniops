@@ -1,0 +1,16 @@
+**/target
+**/node_modules
+frontend/dist
+.git
+.code-review-graph
+
+# Never send local secrets into the build: Vite inlines VITE_* vars into the JS bundle.
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local runtime state
+**/*.db
+**/*.db-shm
+**/*.db-wal
+backend/workspaces

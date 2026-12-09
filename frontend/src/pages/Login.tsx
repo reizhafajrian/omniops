@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Layers, Lock, User, ArrowRight, ShieldCheck } from 'lucide-react';
-import { setStoredToken } from '../api/client';
+import { setStoredToken, apiUrl } from '../api/client';
 import { toast } from 'sonner';
 import { SecretInput } from '@/components/ui/secret-input';
 
@@ -18,7 +18,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
