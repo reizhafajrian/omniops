@@ -20,9 +20,9 @@ if [[ "$OS" == "darwin" ]]; then
     fi
 elif [[ "$OS" == "linux" ]]; then
     if [[ "$ARCH" == "x86_64" ]]; then
-        TARGET="x86_64-unknown-linux-gnu"
+        TARGET="x86_64-unknown-linux-musl"
     elif [[ "$ARCH" == "aarch64" || "$ARCH" == "arm64" ]]; then
-        TARGET="aarch64-unknown-linux-gnu"
+        TARGET="aarch64-unknown-linux-musl"
     fi
 else
     echo "Unsupported OS: $OS"

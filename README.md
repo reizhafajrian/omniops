@@ -252,12 +252,13 @@ git tag v0.1.0 && git push origin v0.1.0
 
 When a tag is pushed to GitHub, the release workflow (`.github/workflows/release.yml`) automatically builds and publishes binaries for:
 
-| Platform              | Binary                                 |
-| --------------------- | -------------------------------------- |
-| macOS (Apple Silicon) | `omni-aarch64-apple-darwin.tar.gz`     |
-| macOS (Intel)         | `omni-x86_64-apple-darwin.tar.gz`      |
-| Linux (x86_64)        | `omni-x86_64-unknown-linux-gnu.tar.gz` |
-| Windows (x86_64)      | `omni-x86_64-pc-windows-msvc.zip`      |
+| Platform              | Binary                                  |
+| --------------------- | --------------------------------------- |
+| macOS (Apple Silicon) | `omni-aarch64-apple-darwin.tar.gz`      |
+| macOS (Intel)         | `omni-x86_64-apple-darwin.tar.gz`       |
+| Linux (x86_64)        | `omni-x86_64-unknown-linux-musl.tar.gz` |
+| Linux (ARM64)         | `omni-aarch64-unknown-linux-musl.tar.gz`|
+| Windows (x86_64)      | `omni-x86_64-pc-windows-msvc.zip`       |
 
 ---
 
