@@ -23,5 +23,9 @@ sqlx = { workspace = true }
 # Git
 git2 = { workspace = true }
 
+# Static vendored OpenSSL & libgit2 for musl builds (avoids system pkg-config/OpenSSL)
+[target.'cfg(target_env = "musl")'.dependencies]
+git2 = { version = "0.18", default-features = false, features = ["https", "vendored-libgit2", "vendored-openssl"] }
+
 # Compose validation
 
