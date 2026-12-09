@@ -1,6 +1,6 @@
 [package]
 name = "domain"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 # The domain crate deliberately has NO infrastructure dependencies.
 # Only serde, chrono, uuid, and thiserror are permitted here.
